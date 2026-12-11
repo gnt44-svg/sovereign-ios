@@ -1,0 +1,15 @@
+import Foundation
+func close(_ a: Double?, _ b: Double, _ tol: Double = 0.0001) { guard let a = a, abs(a-b) < tol else { fatalError("Mismatch: \(String(describing:a)) expected \(b)") } }
+close(Calc.oneRM(150,5),175)
+close(Calc.oneRM(100,1),100)
+assert(Calc.oneRM(100,16) == nil)
+close(Calc.wbgt(wet:25,globe:40,dry:30,sun:true),28.5)
+close(Calc.wbgt(wet:25,globe:40,dry:nil,sun:false),29.5)
+assert(Calc.wbgt(wet:25,globe:40,dry:nil,sun:true) == nil)
+close(Calc.loan(principal:100000000,annual:0,months:100)?.monthly,1000000)
+close(Calc.loan(principal:100000000,annual:3,months:360)?.monthly,421604.033729,0.01)
+assert(Calc.loan(principal:1,annual:3,months:0) == nil)
+assert(Calc.heat(51,50) == nil && Calc.heat(30,100) == nil)
+assert(Calc.heatLevel(31) == "관심" && Calc.heatLevel(33) == "주의" && Calc.heatLevel(35) == "경고" && Calc.heatLevel(38) == "위험")
+assert(Calc.number("1,500") == 1500 && Calc.number("nan") == nil)
+print("Calculation core tests passed")
