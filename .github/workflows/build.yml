@@ -1,30 +1,42 @@
 name: Build personal iOS IPA
+
 on:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: macos-15-intel
     timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: SOVEREIGN_iOS_v0.1.0
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Test calculation core
         run: |
           swiftc App/Calculations.swift Tests/main.swift -o /tmp/calc-tests
           /tmp/calc-tests
+
       - name: Generate Xcode project
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
+
       - name: Build unsigned device app
         run: |
           xcodebuild -project Sovereign.xcodeproj -scheme Sovereign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Sovereign.app Payload/
           /usr/bin/zip -qry Sovereign-unsigned.ipa Payload
+
       - uses: actions/upload-artifact@v4
         with:
           name: Sovereign-unsigned-IPA
-          path: Sovereign-unsigned.ipa
+          path: SOVEREIGN_iOS_v0.1.0/Sovereign-unsigned.ipa
           retention-days: 7
